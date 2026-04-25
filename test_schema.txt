@@ -1,0 +1,39 @@
+CREATE TABLE customers (
+    customer_id     INT             PRIMARY KEY,
+    first_name      VARCHAR(100)    NOT NULL,
+    last_name       VARCHAR(100)    NOT NULL,
+    email           VARCHAR(255)    UNIQUE NOT NULL,
+    phone           VARCHAR(20),
+    city            VARCHAR(100),
+    country         VARCHAR(100)    DEFAULT 'UK',
+    created_at      TIMESTAMP       DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE products (
+    product_id      INT             PRIMARY KEY,
+    product_name    VARCHAR(255)    NOT NULL,
+    category        VARCHAR(100),
+    unit_price      DECIMAL(10, 2)  NOT NULL,
+    stock_quantity  INT             DEFAULT 0,
+    is_active       BOOLEAN         DEFAULT TRUE
+);
+
+CREATE TABLE orders (
+    order_id        INT             PRIMARY KEY,
+    customer_id     INT             NOT NULL,
+    order_date      TIMESTAMP       DEFAULT CURRENT_TIMESTAMP,
+    status          VARCHAR(50)     DEFAULT 'PENDING',
+    total_amount    DECIMAL(10, 2),
+    shipping_city   VARCHAR(100),
+    CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+
+CREATE TABLE order_items (
+    order_item_id   INT             PRIMARY KEY,
+    order_id        INT             NOT NULL,
+    product_id      INT             NOT NULL,
+    quantity        INT             NOT NULL,
+    unit_price      DECIMAL(10, 2)  NOT NULL,
+    CONSTRAINT fk_order_items_order   FOREIGN KEY (order_id)   REFERENCES orders(order_id),
+    CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(product_id)
+);

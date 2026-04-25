@@ -1,0 +1,33 @@
+services:
+  vectorservice:
+    build:
+      context: ..
+      dockerfile: sql_agent/vectorservice.Dockerfile
+    ports:
+      - "6333:6333"
+    volumes:
+      - vectorservice_data:/app/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  sql_agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    environment:
+      # Override localhost → docker service name so containers can talk to each other
+      - VECTOR_SERVICE_URL=http://vectorservice:6333
+    depends_on:
+      vectorservice:
+        condition: service_healthy
+
+volumes:
+  vectorservice_data:
